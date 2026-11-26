@@ -176,8 +176,8 @@ const HowItWorks = ({ compact }: { compact: boolean }) => (
       <div className="intro-title">Copy from one tab, land in another — without switching</div>
       {!compact && (
         <p>
-          Collecting IDs, names or links from one site into a sheet, form, CRM or notes app? Show Dock the field once.
-          After that, every selection ships there in one right-click.
+          Collecting IDs, names or links from one site into a sheet, form, CRM or notes app? Show PasteExpress the field
+          once. After that, every selection ships there in one right-click.
         </p>
       )}
     </div>
@@ -185,7 +185,8 @@ const HowItWorks = ({ compact }: { compact: boolean }) => (
       <li>
         <span className="step-num">1</span>
         <span>
-          Select text on any page → right-click → <strong>Dock</strong> → <em>Ship to a field in another tab…</em>
+          Select text on any page → right-click → <strong>PasteExpress</strong> →{' '}
+          <em>Ship to a field in another tab…</em>
         </span>
       </li>
       <li>
@@ -203,7 +204,7 @@ const HowItWorks = ({ compact }: { compact: boolean }) => (
   </div>
 );
 
-// Whether Dock may still run on the destination's site; the user can revoke it in Chrome.
+// Whether PasteExpress may still run on the destination's site; the user can revoke it in Chrome.
 const useSiteAccess = (url?: string) => {
   const [granted, setGranted] = useState(true);
   useEffect(() => {
@@ -303,7 +304,7 @@ const DestinationCard = ({
       {isField && !hasAccess && (
         <div className="dest-warning">
           <Icon name="warn" size={13} />
-          <span>Dock can’t reach {hostnameOf(dest.url)} anymore.</span>
+          <span>PasteExpress can’t reach {hostnameOf(dest.url)} anymore.</span>
           <button className="chip" onClick={() => dest.url && requestSiteAccess(dest.url)}>
             Allow
           </button>
@@ -455,7 +456,7 @@ const ManifestPanel = ({ filter, onFilter }: { filter: string; onFilter: (id: st
     const csv = rows.map(row => row.map(csvCell).join(',')).join('\r\n');
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
-    link.download = `dock-manifest-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `pasteexpress-manifest-${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
@@ -589,10 +590,10 @@ const AiPanel = () => {
     <div className="dock-content">
       <div className="intro-card compact">
         <div className="intro-steps">
-          <div className="intro-title">Right-click → Dock → Ask ChatGPT, Claude or Gemini</div>
+          <div className="intro-title">Right-click → PasteExpress → Ask ChatGPT, Claude or Gemini</div>
           <p>
-            Select text or right-click an image on any page. Dock opens the AI you chose in your own logged-in account,
-            adds your saved instructions and sends it. No extra subscription, no API key.
+            Select text or right-click an image on any page. PasteExpress opens the AI you chose in your own logged-in
+            account, adds your saved instructions and sends it. No extra subscription, no API key.
           </p>
         </div>
       </div>
@@ -771,7 +772,7 @@ const PromptPickerView = () => {
     <div className="picker-root">
       <div className="picker-header">
         <div className="dock-logo">
-          Dock<span className="dock-logo-dot">.</span>
+          <img src="/icon-48.png" alt="" width="24" height="24" /> PasteExpress
         </div>
         <span className="picker-ai-badge">→ {label}</span>
       </div>
@@ -819,7 +820,7 @@ const PromptPickerView = () => {
       </div>
 
       {pickerData.context === 'image' && (
-        <div className="hint">Chrome may ask once per site so Dock can copy the image into the chat.</div>
+        <div className="hint">Chrome may ask once per site so PasteExpress can copy the image into the chat.</div>
       )}
 
       <div className="picker-actions">
@@ -866,12 +867,12 @@ const DestinationChooserView = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [cancel]);
 
-  // Chrome asks once per site, so Dock can paste into that site's fields.
+  // Chrome asks once per site, so PasteExpress can paste into that site's fields.
   const pick = async (target: { tabId?: number; url: string }) => {
     setError('');
     const granted = await requestSiteAccess(target.url).catch(() => false);
     if (!granted) {
-      setError(`Dock needs access to ${hostnameOf(target.url)} to paste into it.`);
+      setError(`PasteExpress needs access to ${hostnameOf(target.url)} to paste into it.`);
       return;
     }
     setBusy(true);
@@ -916,7 +917,7 @@ const DestinationChooserView = () => {
     <div className="picker-root">
       <div className="picker-header">
         <div className="dock-logo">
-          Dock<span className="dock-logo-dot">.</span>
+          <img src="/icon-48.png" alt="" width="24" height="24" /> PasteExpress
         </div>
         <span className="picker-ai-badge">Ship to…</span>
       </div>
@@ -977,7 +978,7 @@ const DestinationChooserView = () => {
             Open
           </button>
         </form>
-        <div className="hint">2 · Then click the field on that page. Dock brings you back here after.</div>
+        <div className="hint">2 · Then click the field on that page. PasteExpress brings you back here after.</div>
       </div>
 
       <form className="collect-card" onSubmit={handleCollect}>
@@ -986,7 +987,8 @@ const DestinationChooserView = () => {
           Or just collect, no page
         </div>
         <p className="hint">
-          Best for spreadsheets: Dock keeps every item in its Manifest, then you paste them all as a column at once.
+          Best for spreadsheets: PasteExpress keeps every item in its Manifest, then you paste them all as a column at
+          once.
         </p>
         <div className="launch-bar">
           <input
@@ -1090,7 +1092,7 @@ const Popup = () => {
         <header className="dock-header">
           <div className="dock-brand">
             <div className="dock-logo">
-              Dock<span className="dock-logo-dot">.</span>
+              <img src="/icon-48.png" alt="" width="24" height="24" /> PasteExpress
             </div>
             <span className="dock-tagline">Ship text between tabs</span>
           </div>

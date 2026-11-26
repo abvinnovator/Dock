@@ -127,12 +127,16 @@ html[data-surface='page'] body {
 
 .dock-brand {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
   min-width: 0;
 }
 
 .dock-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
   font-family: var(--font-serif);
   font-size: 26px;
   font-weight: 800;

@@ -23,7 +23,7 @@ export interface FieldSpec {
   sheet?: string;
 }
 
-// Where shipped text goes: a field on a web page, or just Dock's manifest
+// Where shipped text goes: a field on a web page, or just PasteExpress's manifest
 // ("collect"), for copying into a spreadsheet in one go later.
 export interface Destination {
   id: string;

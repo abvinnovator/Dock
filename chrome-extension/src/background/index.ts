@@ -188,7 +188,7 @@ const showPageToast = (message: string, ok: boolean) => {
 // Places text into the destination the way a user pasting would, so the page's
 // own scripts see the change. Rich editors (Notion, Google Docs, Sheets) take a
 // paste event; plain fields get their value set. Every path checks that the text
-// actually landed, so Dock never reports a shipment that didn't happen.
+// actually landed, so PasteExpress never reports a shipment that didn't happen.
 const pasteIntoField = async (
   field: FieldSpec,
   text: string,
@@ -222,7 +222,7 @@ const pasteIntoField = async (
   }
 
   // Google Sheets. A destination is a column. All columns on one sheet share the
-  // current row: Dock fills this column's cell in that row, or moves down to the
+  // current row: PasteExpress fills this column's cell in that row, or moves down to the
   // next empty one, so each record (Job ID, Description, …) lands on one row.
   if (field.tag === 'gsheets') {
     const nameBox = () => document.querySelector<HTMLInputElement>('#t-name-box');
@@ -231,7 +231,7 @@ const pasteIntoField = async (
     const activeSheet = () =>
       flat(document.querySelector('.docs-sheet-active-tab .docs-sheet-tab-name')?.textContent ?? '');
     const focused = () => document.activeElement ?? document.body;
-    // The grid's own input, remembered before Dock touches the name box.
+    // The grid's own input, remembered before PasteExpress touches the name box.
     const grid = focused() !== nameBox() ? focused() : document.body;
     const press = (target: Element, key: string, keyCode: number, times = 1) => {
       for (let i = 0; i < times; i++) {
@@ -463,13 +463,13 @@ const resolveDestinationTab = async (dest: Destination): Promise<{ tab: chrome.t
 };
 
 const FIELD_ERRORS: Record<string, string> = {
-  'field-missing': 'couldn’t find the field on that page. Open Dock and re-pick it.',
+  'field-missing': 'couldn’t find the field on that page. Open PasteExpress and re-pick it.',
   'field-readonly': 'the field is read-only right now.',
-  'not-editable': 'that element doesn’t accept text. Open Dock and re-pick the field.',
+  'not-editable': 'that element doesn’t accept text. Open PasteExpress and re-pick the field.',
   unconfirmed: 'the page didn’t accept the text. Click into the field on that page once, then retry from the Manifest.',
   'app-not-ready': 'the document isn’t ready yet. Try again in a moment.',
   'sheets-cant-move':
-    'Sheets didn’t move to the next row, so Dock stopped rather than overwrite a cell. Click an empty cell and retry.',
+    'Sheets didn’t move to the next row, so PasteExpress stopped rather than overwrite a cell. Click an empty cell and retry.',
 };
 
 // Some editors only accept input while their tab is showing. Shows the tab for a
@@ -516,10 +516,14 @@ const serially = <T>(fn: () => Promise<T>): Promise<T> => {
 const deliver = (dest: Destination, text: string) => serially(() => deliverNow(dest, text));
 
 const deliverNow = async (dest: Destination, text: string): Promise<ShipResult> => {
-  if (!dest.url || !dest.field) return { ok: false, error: 'This destination has no field. Re-pick it in Dock.' };
+  if (!dest.url || !dest.field)
+    return { ok: false, error: 'This destination has no field. Re-pick it in PasteExpress.' };
 
   if (!(await chrome.permissions.contains({ origins: [originPattern(dest.url)] }))) {
-    return { ok: false, error: `Dock needs access to ${hostnameOf(dest.url)}. Open Dock and click Allow.` };
+    return {
+      ok: false,
+      error: `PasteExpress needs access to ${hostnameOf(dest.url)}. Open PasteExpress and click Allow.`,
+    };
   }
 
   let { tab, opened } = await resolveDestinationTab(dest);
@@ -563,7 +567,7 @@ const deliverNow = async (dest: Destination, text: string): Promise<ShipResult> 
     }
     return { ok: true };
   } catch (err) {
-    console.warn('[Dock] ship failed:', err);
+    console.warn('[PasteExpress] ship failed:', err);
     return { ok: false, error: `Couldn’t reach ${hostnameOf(dest.url)}. Reload that tab and try again.` };
   }
 };
@@ -669,7 +673,7 @@ const buildMenus = async () => {
   const destinations = (await dockDestinationsStorage.get()).slice(0, MAX_MENU_DESTINATIONS);
   await new Promise<void>(resolve => chrome.contextMenus.removeAll(() => resolve()));
 
-  await createMenu({ id: 'dock-parent', title: 'Dock', contexts: ['selection', 'image'] });
+  await createMenu({ id: 'dock-parent', title: 'PasteExpress', contexts: ['selection', 'image'] });
   for (const dest of destinations) {
     await createMenu({
       id: SHIP_PREFIX + dest.id,
@@ -714,7 +718,7 @@ const rebuildMenus = (force = false) => {
       menuSignature = signature;
       await buildMenus();
     })
-    .catch(err => console.warn('[Dock] menu build failed:', err));
+    .catch(err => console.warn('[PasteExpress] menu build failed:', err));
 };
 
 chrome.storage.onChanged.addListener((changes, area) => {
@@ -799,7 +803,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     work
       .then(result => sendResponse(result ?? { ok: true }))
       .catch(err => {
-        console.warn(`[Dock] ${msg.type} failed:`, err);
+        console.warn(`[PasteExpress] ${msg.type} failed:`, err);
         sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) });
       });
     return true;
@@ -937,12 +941,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             await toast(
               session.source.tabId,
               result.ok
-                ? `Shipped to “${dest.name}”. Next time: right-click → Dock → Ship to “${dest.name}”.`
+                ? `Shipped to “${dest.name}”. Next time: right-click → PasteExpress → Ship to “${dest.name}”.`
                 : (result.error ?? 'Couldn’t ship that'),
               result.ok,
             );
           } else {
-            await toast(tab.id, `Saved “${dest.name}”. Select text anywhere → right-click → Dock.`, true);
+            await toast(tab.id, `Saved “${dest.name}”. Select text anywhere → right-click → PasteExpress.`, true);
           }
           return { ok: true };
         })(),

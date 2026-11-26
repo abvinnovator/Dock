@@ -1,5 +1,5 @@
 /**
- * Dock - field picker overlay.
+ * PasteExpress - field picker overlay.
  * Injected on demand (chrome.scripting) into the page the user wants to ship text
  * to. The user clicks the field, names it, chooses how text is placed, and the
  * result goes back to the background as PICKER_DONE.
@@ -128,7 +128,7 @@ const describeField = (el: HTMLElement): FieldSpec => ({
 type ModeOption = { mode: PlaceMode; label: string };
 
 // Google Docs and Sheets draw their content on a canvas, so there's no field to
-// click: Dock ships to the document's cursor, or down a column of cells.
+// click: PasteExpress ships to the document's cursor, or down a column of cells.
 interface CanvasApp {
   tag: 'gdocs' | 'gsheets';
   instruction: string;
@@ -143,7 +143,7 @@ const detectCanvasApp = (): CanvasApp | null => {
     return {
       tag: 'gdocs',
       instruction: 'Click in the document where shipped text should go, then save.',
-      description: 'Google Docs · Dock types at your cursor and keeps going from there',
+      description: 'Google Docs · PasteExpress types at your cursor and keeps going from there',
       defaultName: document.title.replace(/ - Google Docs$/, ''),
       modes: [
         { mode: 'newline', label: 'One per line' },
@@ -302,10 +302,10 @@ const run = async () => {
   } else if (session.destinationName) {
     barText.append('Click the new field for ', h('b', '', `“${session.destinationName}”`));
   } else {
-    barText.append('Click the field Dock should ', h('b', '', 'ship into'));
+    barText.append('Click the field PasteExpress should ', h('b', '', 'ship into'));
   }
   const cancelBtn = h('button', 'ghost', 'Cancel');
-  bar.append(h('span', 'logo', 'Dock.'), barText, cancelBtn);
+  bar.append(h('span', 'logo', 'PasteExpress.'), barText, cancelBtn);
 
   const panel = h('div', 'panel');
   root.append(box, bar, panel);
@@ -437,7 +437,7 @@ const run = async () => {
       defaultName: canvasApp.defaultName,
     });
 
-    // Show which cell is selected, so the user sees the column Dock will fill.
+    // Show which cell is selected, so the user sees the column PasteExpress will fill.
     if (canvasApp.tag === 'gsheets') {
       const hint = h('div', 'cargo cell-hint');
       panel.querySelector('.muted')?.after(hint);

@@ -1,5 +1,5 @@
 /**
- * Dock - AI auto-submit content script (ChatGPT, Claude, Gemini only).
+ * PasteExpress - AI auto-submit content script (ChatGPT, Claude, Gemini only).
  * Picks up the request the background stored in 'dock-ai-pending', attaches the
  * image (if any), fills the prompt and submits it.
  */
